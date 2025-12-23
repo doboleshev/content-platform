@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Создать запись - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">Создать запись</h2>
+                <form id="createPostForm">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Заголовок *</label>
+                        <input type="text" class="form-control" id="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Содержание *</label>
+                        <textarea class="form-control" id="content" rows="10" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="access_type" class="form-label">Тип доступа *</label>
+                        <select class="form-select" id="access_type" required>
+                            <option value="free">Бесплатная</option>
+                            <option value="paid">Платная</option>
+                        </select>
+                        <small class="form-text text-muted">
+                            Платные записи доступны только пользователям с активной подпиской
+                        </small>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'posts' %}" class="btn btn-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-primary">Опубликовать</button>
+                    </div>
+                </form>
+                <div id="errorMessage" class="alert alert-danger d-none mt-3"></div>
+                <div id="successMessage" class="alert alert-success d-none mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+if (!isAuthenticated()) {
+    window.location.href = '/login/';
+}
+
+document.getElementById('createPostForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorDiv = document.getElementById('errorMessage');
+    const successDiv = document.getElementById('successMessage');
+    errorDiv.classList.add('d-none');
+    successDiv.classList.add('d-none');
+
+    const data = {
+        title: document.getElementById('title').value,
+        content: document.getElementById('content').value,
+        access_type: document.getElementById('access_type').value,
+    };
+
+    try {
+        const response = await apiRequest('/api/posts/', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+            successDiv.textContent = 'Запись успешно создана! Перенаправление...';
+            successDiv.classList.remove('d-none');
+            setTimeout(() => {
+                window.location.href = '/posts/';
+            }, 1500);
+        } else {
+            const result = await response.json();
+            const errorText = result.detail || result.title?.[0] || result.content?.[0] || 'Ошибка создания записи';
+            errorDiv.textContent = errorText;
+            errorDiv.classList.remove('d-none');
+        }
+    } catch (error) {
+        errorDiv.textContent = 'Ошибка соединения';
+        errorDiv.classList.remove('d-none');
+    }
+});
+</script>
+{% endblock %}
+
+

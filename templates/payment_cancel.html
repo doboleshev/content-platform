@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата отменена - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow text-center">
+            <div class="card-body p-5">
+                <i class="bi bi-x-circle-fill text-danger display-1"></i>
+                <h2 class="mt-3">Оплата отменена</h2>
+                <p class="lead">Вы отменили процесс оплаты. Подписка не была оформлена.</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <a href="{% url 'subscription' %}" class="btn btn-primary">Попробовать снова</a>
+                    <a href="{% url 'posts' %}" class="btn btn-outline-secondary">Вернуться к записям</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата успешна - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow text-center">
+            <div class="card-body p-5">
+                <i class="bi bi-check-circle-fill text-success display-1"></i>
+                <h2 class="mt-3">Оплата успешна!</h2>
+                <p class="lead">Ваша подписка активирована. Теперь у вас есть доступ ко всему платному контенту.</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <a href="{% url 'posts' %}" class="btn btn-primary">Перейти к записям</a>
+                    <a href="{% url 'subscription' %}" class="btn btn-outline-primary">Моя подписка</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

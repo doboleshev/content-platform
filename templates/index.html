@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">Добро пожаловать на платформу платного контента</h1>
+        <p class="lead mb-4">
+            Публикуйте и читайте записи. Бесплатный контент доступен всем, 
+            платный контент - только для подписчиков.
+        </p>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+            <a href="{% url 'posts' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-journal-text"></i> Просмотреть записи
+            </a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-person-plus"></i> Зарегистрироваться
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-text display-1 text-primary"></i>
+                <h3 class="card-title mt-3">Публикация записей</h3>
+                <p class="card-text">
+                    Создавайте бесплатные или платные записи. 
+                    Платный контент доступен только подписчикам.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-phone display-1 text-success"></i>
+                <h3 class="card-title mt-3">Регистрация по телефону</h3>
+                <p class="card-text">
+                    Быстрая регистрация по номеру телефона. 
+                    Без необходимости указывать email.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-credit-card display-1 text-warning"></i>
+                <h3 class="card-title mt-3">Безопасная оплата</h3>
+                <p class="card-text">
+                    Оплата подписки через Stripe. 
+                    Безопасно и надежно.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

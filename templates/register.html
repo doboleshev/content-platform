@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="card-title text-center mb-4">Регистрация</h2>
+                <form id="registerForm">
+                    <div class="mb-3">
+                        <label for="phone_number" class="form-label">Номер телефона *</label>
+                        <input type="tel" class="form-control" id="phone_number" 
+                               placeholder="+79991234567" required>
+                        <small class="form-text text-muted">Формат: +79991234567</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Имя пользователя</label>
+                        <input type="text" class="form-control" id="username" 
+                               placeholder="Имя пользователя">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email (необязательно)</label>
+                        <input type="email" class="form-control" id="email" 
+                               placeholder="email@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль *</label>
+                        <input type="password" class="form-control" id="password" 
+                               minlength="8" required>
+                        <small class="form-text text-muted">Минимум 8 символов</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password_confirm" class="form-label">Подтверждение пароля *</label>
+                        <input type="password" class="form-control" id="password_confirm" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+                </div>
+                <div id="errorMessage" class="alert alert-danger d-none mt-3"></div>
+                <div id="successMessage" class="alert alert-success d-none mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorDiv = document.getElementById('errorMessage');
+    const successDiv = document.getElementById('successMessage');
+    errorDiv.classList.add('d-none');
+    successDiv.classList.add('d-none');
+
+    const password = document.getElementById('password').value;
+    const password_confirm = document.getElementById('password_confirm').value;
+
+    if (password !== password_confirm) {
+        errorDiv.textContent = 'Пароли не совпадают';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+
+    const data = {
+        phone_number: document.getElementById('phone_number').value,
+        password: password,
+    };
+
+    const username = document.getElementById('username').value;
+    if (username) data.username = username;
+
+    const email = document.getElementById('email').value;
+    if (email) data.email = email;
+
+    try {
+        const response = await fetch('/api/auth/register/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            setToken(result.access, result.refresh);
+            successDiv.textContent = 'Регистрация успешна! Перенаправление...';
+            successDiv.classList.remove('d-none');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1500);
+        } else {
+            const errorText = result.phone_number?.[0] || result.password?.[0] || 
+                            result.detail || 'Ошибка регистрации';
+            errorDiv.textContent = errorText;
+            errorDiv.classList.remove('d-none');
+        }
+    } catch (error) {
+        errorDiv.textContent = 'Ошибка соединения';
+        errorDiv.classList.remove('d-none');
+    }
+});
+</script>
+{% endblock %}
+
+

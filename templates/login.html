@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="card-title text-center mb-4">Вход</h2>
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="phone_number" class="form-label">Номер телефона</label>
+                        <input type="tel" class="form-control" id="phone_number" 
+                               placeholder="+79991234567" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Войти</button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <p>Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+                </div>
+                <div id="errorMessage" class="alert alert-danger d-none mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.classList.add('d-none');
+
+    const phone_number = document.getElementById('phone_number').value;
+    const password = document.getElementById('password').value;
+
+    try {
+        const response = await fetch('/api/auth/token/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone_number, password }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            setToken(data.access, data.refresh);
+            window.location.href = '/';
+        } else {
+            errorDiv.textContent = data.detail || 'Ошибка входа';
+            errorDiv.classList.remove('d-none');
+        }
+    } catch (error) {
+        errorDiv.textContent = 'Ошибка соединения';
+        errorDiv.classList.remove('d-none');
+    }
+});
+</script>
+{% endblock %}
+
+

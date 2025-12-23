@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">Мой профиль</h2>
+                
+                <div id="profileContainer">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Загрузка...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="mt-4 mb-3">Мои подписки</h3>
+                <div id="subscriptionsContainer">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Загрузка...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+if (!isAuthenticated()) {
+    window.location.href = '/login/';
+}
+
+async function loadProfile() {
+    try {
+        const response = await apiRequest('/api/auth/profile/');
+        if (response.ok) {
+            const user = await response.json();
+            displayProfile(user);
+        }
+    } catch (error) {
+        document.getElementById('profileContainer').innerHTML = `
+            <div class="alert alert-danger">Ошибка загрузки профиля</div>
+        `;
+    }
+}
+
+function displayProfile(user) {
+    const container = document.getElementById('profileContainer');
+    container.innerHTML = `
+        <dl class="row">
+            <dt class="col-sm-3">Номер телефона:</dt>
+            <dd class="col-sm-9">${escapeHtml(user.phone_number)}</dd>
+            
+            <dt class="col-sm-3">Имя пользователя:</dt>
+            <dd class="col-sm-9">${escapeHtml(user.username || 'Не указано')}</dd>
+            
+            <dt class="col-sm-3">Email:</dt>
+            <dd class="col-sm-9">${escapeHtml(user.email || 'Не указано')}</dd>
+            
+            <dt class="col-sm-3">Статус подписки:</dt>
+            <dd class="col-sm-9">
+                ${user.is_subscribed ? 
+                    '<span class="badge bg-success">Активна</span>' : 
+                    '<span class="badge bg-secondary">Неактивна</span>'}
+            </dd>
+            
+            ${user.subscription_expires_at ? `
+            <dt class="col-sm-3">Подписка истекает:</dt>
+            <dd class="col-sm-9">${new Date(user.subscription_expires_at).toLocaleString('ru-RU')}</dd>
+            ` : ''}
+        </dl>
+    `;
+}
+
+async function loadSubscriptions() {
+    try {
+        const response = await apiRequest('/api/subscriptions/my/');
+        if (response.ok) {
+            const subscriptions = await response.json();
+            displaySubscriptions(subscriptions);
+        }
+    } catch (error) {
+        document.getElementById('subscriptionsContainer').innerHTML = `
+            <div class="alert alert-danger">Ошибка загрузки подписок</div>
+        `;
+    }
+}
+
+function displaySubscriptions(subscriptions) {
+    const container = document.getElementById('subscriptionsContainer');
+    if (subscriptions.length === 0) {
+        container.innerHTML = '<p class="text-muted">У вас пока нет подписок</p>';
+        return;
+    }
+
+    container.innerHTML = subscriptions.map(sub => `
+        <div class="card mb-2">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>${sub.amount} ${sub.currency.toUpperCase()}</strong>
+                        <span class="badge bg-${sub.status === 'completed' ? 'success' : 'secondary'} ms-2">
+                            ${sub.status}
+                        </span>
+                    </div>
+                    <small class="text-muted">
+                        ${new Date(sub.created_at).toLocaleString('ru-RU')}
+                    </small>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+loadProfile();
+loadSubscriptions();
+</script>
+{% endblock %}
+
+

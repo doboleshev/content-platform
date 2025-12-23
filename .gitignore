@@ -1,0 +1,93 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media
+/staticfiles
+/static
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Docker
+*.pid
+*.seed
+*.pid.lock
+.docker/
+
+# Старые файлы проекта (photo_editor)
+app.py
+main.py
+test_template.py
+PhotoEditor.spec
+uploads/
+*.bat
+*.ps1
+*.txt
+!requirements.txt
+!README.md
+!QUICKSTART.md
+!*.md
+DIRECT_CONNECTION_GUIDE.md
+NGROK_SETUP.md
+PORT_FORWARDING_GUIDE.md
+get_network_info.*
+setup_firewall.*
+КАК_ПОЛУЧИТЬ_URL_NGROK.txt
+РЕШЕНИЕ_ПРОБЛЕМЫ_NGROK.txt
+РЕШЕНИЕ_ПУСТОГО_ОТВЕТА.txt
+

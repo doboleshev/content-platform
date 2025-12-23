@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Подписка - Платформа платного контента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">Подписка на платный контент</h2>
+                
+                {% if user.is_authenticated %}
+                    {% if user.is_subscribed %}
+                    <div class="alert alert-success">
+                        <h5><i class="bi bi-check-circle"></i> У вас активная подписка!</h5>
+                        <p class="mb-0">
+                            Подписка действительна до: 
+                            <strong id="expiresAt"></strong>
+                        </p>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <h5>Разовая подписка</h5>
+                        <p>Оплатите разовую подписку для доступа ко всему платному контенту на 30 дней.</p>
+                        <p class="mb-0"><strong>Стоимость: $10.00</strong></p>
+                    </div>
+                    <div class="d-grid">
+                        <button id="subscribeBtn" class="btn btn-primary btn-lg">
+                            <i class="bi bi-credit-card"></i> Оплатить подписку
+                        </button>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="alert alert-warning">
+                    <p>Для оформления подписки необходимо <a href="{% url 'login' %}">войти</a> или 
+                    <a href="{% url 'register' %}">зарегистрироваться</a>.</p>
+                </div>
+                {% endif %}
+
+                <div id="errorMessage" class="alert alert-danger d-none mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+if (!isAuthenticated()) {
+    // Не перенаправляем, просто показываем сообщение
+}
+
+async function loadProfile() {
+    try {
+        const response = await apiRequest('/api/auth/profile/');
+        if (response.ok) {
+            const user = await response.json();
+            if (user.is_subscribed && user.subscription_expires_at) {
+                const expiresAt = new Date(user.subscription_expires_at);
+                document.getElementById('expiresAt').textContent = expiresAt.toLocaleString('ru-RU');
+            }
+        }
+    } catch (error) {
+        console.error('Error loading profile', error);
+    }
+}
+
+document.getElementById('subscribeBtn')?.addEventListener('click', async () => {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.classList.add('d-none');
+
+    try {
+        const response = await apiRequest('/api/subscriptions/checkout/', {
+            method: 'POST',
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            window.location.href = data.checkout_url;
+        } else {
+            const result = await response.json();
+            errorDiv.textContent = result.error || 'Ошибка создания платежной сессии';
+            errorDiv.classList.remove('d-none');
+        }
+    } catch (error) {
+        errorDiv.textContent = 'Ошибка соединения';
+        errorDiv.classList.remove('d-none');
+    }
+});
+
+if (isAuthenticated()) {
+    loadProfile();
+}
+</script>
+{% endblock %}
+
+
